@@ -56,6 +56,16 @@ html[data-skin=classic] #acts button{background:rgba(255,255,255,.12);border-col
 html[data-skin=classic] #acts button.on{background:var(--ac);border-color:#fff;color:#111}
 body.free #bar{display:none}
 .atab td:first-child{box-shadow:inset 3px 0 var(--ac);padding-left:10px}
+/* ---------- Dialoge ---------- */
+.ovl{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px}
+.ovl .bx{width:min(100%,400px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:2px solid var(--run);border-radius:18px;padding:20px}
+.ot{font-weight:700;font-size:22px;line-height:1.2}.ovl p{color:var(--muted)}
+.cl{padding-left:20px;margin:10px 0;font-size:15px}.cl li{margin-bottom:8px}
+.ob{width:100%;min-height:60px;margin-top:8px;background:var(--run);border-color:var(--run);color:#111;font-size:18px;font-weight:700}
+.oc{width:100%;margin-top:8px;border-color:var(--line);color:var(--muted)}
+html[data-skin=classic] .ob{color:#fff}
+.prow2{display:grid;gap:10px;margin:10px 0}.prow2 label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.prow2 input,.prow2 select{min-height:46px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;max-width:none}
 /* ---------- Bonus-Sprint ---------- */
 #bonus{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}
 #bonus .bx{width:min(100%,380px);background:var(--card);color:var(--ink);border:2px solid var(--run);border-radius:18px;padding:22px;text-align:center}
@@ -255,6 +265,7 @@ html[data-skin=tiles] nav button[aria-selected=true]{box-shadow:inset 0 3px var(
     <div class="pgrid"><div><span>Strecke</span><b id="pdist">–</b></div><div><span>↑ Höhe</span><b id="pup">–</b></div><div><span>↓ Höhe</span><b id="pdown">–</b></div><div><span>Gehzeit</span><b id="ptime">–</b></div></div>
     <svg id="pprofile" aria-label="Höhenprofil der geplanten Tour"></svg>
     <details id="pmore"><summary>Speichern und meine Touren</summary>
+    <div class="prow"><button id="pgpx" type="button">GPX-Route importieren (z. B. Komoot)</button></div>
     <div class="prow"><input id="pname" type="text" placeholder="Name der Tour" aria-label="Name der Tour"><button id="psave" type="button">Speichern</button></div>
     <div class="prow"><select id="ptours" aria-label="Gespeicherte Touren"><option value="">Meine Touren …</option></select><button id="pload" type="button">Laden</button><button id="pfollow" type="button">Folgen</button><button id="pdel" type="button">Löschen</button></div>
     </details>
@@ -266,6 +277,7 @@ html[data-skin=tiles] nav button[aria-selected=true]{box-shadow:inset 0 3px var(
 <section id="v-res" class="view page" hidden>
   <div class="wrap">
     <h2 id="restitle">Auswertung</h2>
+    <div class="tb" style="padding-top:0"><button id="gpxbtn" type="button">GPX importieren (z. B. aus Komoot)</button><input id="gpxfile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></div>
     <p class="empty" id="resempty">Nach dem ersten Training steht hier die Auswertung.</p>
     <div id="resbox" hidden>
       <div id="statbox"></div>
@@ -335,6 +347,8 @@ html[data-skin=tiles] nav button[aria-selected=true]{box-shadow:inset 0 3px var(
       <p class="hint" id="astat" style="margin:10px 0 0"></p>
       <div class="row"><div class="lab"><b>Klang</b><small>Signale für Laufen, Gehen und Ende</small></div><select id="snd"><option value="electro">Elektro (Synth)</option><option value="miami">Miami (80er-Synth)</option><option value="bell">Glocken</option><option value="mar">Marimba</option><option value="horn">Kräftig (für laute Straßen)</option></select></div>
       <div class="tb"><button type="button" data-cue="riser" id="riserbtn">▶ Gleich laufen</button><button type="button" data-cue="run">▶ Laufen</button><button type="button" data-cue="walk">▶ Gehen</button><button type="button" data-cue="tick">▶ Countdown</button><button type="button" data-cue="done">▶ Ende</button></div>
+      <div class="row"><div class="lab"><b>Warnton bei Aufzeichnungs-Stopp</b><small>Piept, wenn die Seite in den Hintergrund geht, Sirene nach 25 s Stillstand oder ohne GPS</small></div><label class="sw"><input type="checkbox" id="alarm"><span></span></label></div>
+      <div class="tb"><button type="button" data-cue="warn">▶ Warnung</button><button type="button" data-cue="alarm">▶ Sirene</button></div>
       <div class="row"><div class="lab"><b>Countdown</b><small>Digitale Blips in den letzten 3 Sekunden</small></div><label class="sw"><input type="checkbox" id="tick"><span></span></label></div>
       <div class="row"><div class="lab"><b>Vibration</b><small>Nur Android, nur bei an­gelassenem Bildschirm</small></div><label class="sw"><input type="checkbox" id="vib"><span></span></label></div>
     </div>
@@ -354,6 +368,13 @@ html[data-skin=tiles] nav button[aria-selected=true]{box-shadow:inset 0 3px var(
   </div>
 </section>
 
+<div id="resume" class="ovl" hidden role="dialog" aria-labelledby="resT"><div class="bx"><div id="resT" class="ot"></div><p id="resP"></p><button id="resYes" type="button" class="ob"></button><button id="resEnd" type="button" class="oc">Tour beenden und speichern</button><button id="resNo" type="button" class="oc">Verwerfen</button></div></div>
+<div id="gpxdlg" class="ovl" hidden role="dialog" aria-labelledby="gpxT"><div class="bx"><div id="gpxT" class="ot">GPX-Datei importieren</div><p id="gpxP"></p>
+<div class="prow2"><label>Name<input id="gpxName" type="text"></label><label>Aktivität<select id="gpxAct"></select></label></div>
+<button id="gpxDone" type="button" class="ob">Als gemachte Tour speichern</button><button id="gpxPlan" type="button" class="oc">Als geplante Tour (zum Folgen)</button><button id="gpxNo" type="button" class="oc">Abbrechen</button></div></div>
+<div id="chk" class="ovl" hidden role="dialog" aria-labelledby="chkT"><div class="bx"><div id="chkT" class="ot">Vor dem Start</div>
+<ol class="cl"><li><b>Auto-Sperre auf „Nie“:</b> Einstellungen → Anzeige &amp; Helligkeit → Automatische Sperre. Ein Browser darf bei gesperrtem iPhone kein GPS messen.</li><li><b>Seite offen lassen</b>, nicht zu einer anderen App wechseln.</li><li>Nach dem Start <b>Taschenmodus</b> einschalten, das Display wird schwarz und spart Akku.</li><li>Akku mindestens halb voll, am besten Powerbank dabei.</li></ol>
+<button id="chkGo" type="button" class="ob">Erledigt – Tour starten</button><button id="chkNo" type="button" class="oc">Abbrechen</button></div></div>
 <div id="bonus" hidden role="dialog" aria-labelledby="bonusT"><div class="bx"><div id="bonusT">Bonus-Sprint freischalten?</div><p id="bonusP"></p><div id="bonusC">30</div><button id="bonusYes" type="button">Sprint freischalten</button><button id="bonusNo" type="button">Nein, danke</button></div></div>
 <div id="lock" hidden><div id="lph"></div><div id="ltm"></div><div id="lnx"></div><button id="hold" type="button"><i></i>Gedrückt halten zum Entsperren</button></div>
 
@@ -363,7 +384,8 @@ html[data-skin=tiles] nav button[aria-selected=true]{box-shadow:inset 0 3px var(
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={warm:10,run:120,walk:100,count:10,tick:true,voice:false,vname:'',vib:true,beat:false,bpmRun:160,bpmWalk:112,beatWarm:true,beatVol:'mid',skin:'classic',snd:'bell',p1name:'',p1kg:0,p2name:'',p2kg:0,bonus:true,bonusRun:30,bonusPause:60,runTrack:'all',mute:false,lastAct:'walk',topo:true,activeTour:''};
+const NATIVE=!!window.__isNativeApp;
+const S={warm:10,run:120,walk:100,count:10,tick:true,voice:false,vname:'',vib:true,beat:false,bpmRun:160,bpmWalk:112,beatWarm:true,beatVol:'mid',skin:'classic',snd:'bell',p1name:'',p1kg:0,p2name:'',p2kg:0,bonus:true,bonusRun:30,bonusPause:60,runTrack:'all',mute:false,lastAct:'walk',topo:true,activeTour:'',alarm:true};
 try{const o=JSON.parse(localStorage.getItem('intervall-lauf')||'{}');['warm','run','walk','count'].forEach(k=>{if(typeof o[k]==='number')S[k]=o[k]});const n=JSON.parse(localStorage.getItem('intervall-lauf-2')||'{}');['warm','run','walk','count','tick','voice','vname','vib','snd'].forEach(k=>{if(k in n)S[k]=n[k]});Object.assign(S,JSON.parse(localStorage.getItem('intervall-lauf-3')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('intervall-lauf-3',JSON.stringify(S))}catch(e){}};
 const fmt=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
@@ -452,8 +474,16 @@ async function bakeClassic(name,style){
   const buf=await renderOC(oc),n=Math.min(buf.length,Math.ceil((len+.6)*SR)),src=buf.getChannelData(0),o=new AudioBuffer({length:n,sampleRate:SR,numberOfChannels:1}),d=o.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=src[i]*(i>n-2000?(n-i)/2000:1);norm(d,name==='tick'?.55:.97);BUF[name]=o}
 let bakeErr='';
+let musicWanted=false;
+function wantMusic(){if(!musicWanted){musicWanted=true;bakeAll()}}
+async function bakeAlarm(){
+  const mk=async(sec,fn,peak)=>{const oc=mkOC(sec),g=oc.createGain();g.connect(oc.destination);fn(oc,g);const b=await renderOC(oc),d=b.getChannelData(0);norm(d,peak);return b};
+  BUF.alarm=await mk(3.2,(oc,D)=>{for(let i=0;i<12;i++){const t=i*.26,o=oc.createOscillator(),o2=oc.createOscillator(),g=oc.createGain();o.type='square';o2.type='sawtooth';o.frequency.value=i%2?740:1046;o2.frequency.value=(i%2?740:1046)*1.005;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.setValueAtTime(.5,t+.22);g.gain.linearRampToValueAtTime(0,t+.25);o.connect(g);o2.connect(g);g.connect(D);o.start(t);o2.start(t);o.stop(t+.26);o2.stop(t+.26)}},1);
+  BUF.warn=await mk(.6,(oc,D)=>{[0,.22].forEach(t=>{const o=oc.createOscillator(),g=oc.createGain();o.type='square';o.frequency.value=1320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.005);g.gain.setValueAtTime(.6,t+.12);g.gain.linearRampToValueAtTime(0,t+.14);o.connect(g);g.connect(D);o.start(t);o.stop(t+.15)})},.95);
+}
 function bakeAll(){const el=S.snd==='electro';delete BUF.riser;bakeErr='';
-  const mi=S.snd==='miami';baking=Promise.all([...(el?Object.keys(CUE).map(k=>bakeCue(k)):mi?Object.keys(MCUE).map(k=>bakeCue(k,MCUE)):Object.keys(CCUE).map(k=>bakeClassic(k,S.snd))),...(mi?[bakeSongs()]:[bakeLoop('run'),bakeLoop('walk')])]).catch(e=>{bakeErr='Klänge konnten nicht erzeugt werden ('+((e&&e.message)||e)+').'}).then(audioStatus);return baking}
+  const mi=S.snd==='miami';baking=Promise.all([bakeAlarm(),...(el?Object.keys(CUE).map(k=>bakeCue(k)):mi?Object.keys(MCUE).map(k=>bakeCue(k,MCUE)):Object.keys(CCUE).map(k=>bakeClassic(k,S.snd))),...(!musicWanted?[]:mi?[bakeSongs()]:[bakeLoop('run'),bakeLoop('walk')])]).catch(e=>{bakeErr='Klänge konnten nicht erzeugt werden ('+((e&&e.message)||e)+').'}).then(audioStatus);return baking}
 function audioStatus(){const el=document.getElementById('astat');if(!el)return;const n=Object.keys(BUF).length+Object.keys(LOOP).length;
   el.textContent=bakeErr?bakeErr:songProg?'Musik wird erzeugt: '+songProg+' …':'Klänge bereit: '+n+(S.snd==='miami'?' · Lauf-Tracks fertig: '+SEGR.filter(o=>Object.keys(o).length).length+'/'+TRACKS.length:'')+(ctx?' · Audio: '+({running:'läuft',suspended:'angehalten',interrupted:'unterbrochen',closed:'aus'}[ctx.state]||ctx.state):' · Audio startet beim ersten Tippen')}
 
@@ -551,7 +581,7 @@ function at(name,t,end){if(!ctx)return;const loop=name==='loopRun'||name==='loop
   if(loop&&isFinite(end))s.stop(end);sched.push({s,t,end:loop?end:t+b.duration})}
 function cancelFrom(t){const now=ctx?ctx.currentTime:0;sched=sched.filter(x=>{if(x.end>=t-.001){try{x.s.stop(Math.max(t,now))}catch(e){try{x.s.stop()}catch(e2){}}return false}return true})}
 function preview(name){audioInit();baking.then(()=>{const b=BUF[name];if(!b){audioStatus();return}if(ctx.state!=='running')ctx.resume().catch(()=>{});const s=ctx.createBufferSource();s.buffer=b;s.connect(cueBus);s.start(ctx.currentTime+.05)})}
-function previewLoop(kind){audioInit();stopPrev();baking.then(()=>{if(S.snd==='miami'){schedSong(kind,0,ctx.currentTime+.05,ctx.currentTime+30,prevList,kind==='run'?(S.runTrack==='all'?runOrder[0]:+S.runTrack):undefined);return}const s=ctx.createBufferSource();s.buffer=LOOP[kind];s.loop=true;s.connect(beatBus);s.start(ctx.currentTime+.05);s.stop(ctx.currentTime+8);prevLoop=s})}
+function previewLoop(kind){wantMusic();audioInit();stopPrev();baking.then(()=>{if(S.snd==='miami'){schedSong(kind,0,ctx.currentTime+.05,ctx.currentTime+30,prevList,kind==='run'?(S.runTrack==='all'?runOrder[0]:+S.runTrack):undefined);return}const s=ctx.createBufferSource();s.buffer=LOOP[kind];s.loop=true;s.connect(beatBus);s.start(ctx.currentTime+.05);s.stop(ctx.currentTime+8);prevLoop=s})}
 function stopPrev(){try{prevLoop&&prevLoop.stop()}catch(e){}prevLoop=null;prevList.forEach(x=>{try{x.s.stop()}catch(e){}});prevList=[]}
 
 /* ================= Equalizer ================= */
@@ -615,7 +645,7 @@ function segments(){
 }
 function wallMs(){return(stage==='done'?endWall:Date.now())-wStart}
 function begin(){
-  audioInit();silentPlay();stopPrev();reset(true);mode='interval';
+  wantMusic();audioInit();silentPlay();stopPrev();reset(true);mode='interval';
   stage='active';aStart=ctx.currentTime;wStart=Date.now();
   if(S.runTrack==='all'){const ready=runOrder.filter(i=>Object.keys(SEGR[i]).length),rest=runOrder.filter(i=>!ready.includes(i));runOrder=ready.sort(()=>Math.random()-.5).concat(rest)}
   baking.then(()=>{if(stage!=='active'||ivA)return;at('warm',ctx.currentTime+.02);if(S.beat&&S.beatWarm){if(S.snd==='miami')schedSong('walk',0,ctx.currentTime+.6,ctx.currentTime+1800);else at('loopWalk',ctx.currentTime+.6,Infinity)}if(S.warm>0)at('warm',aStart+S.warm*60)});
@@ -646,7 +676,7 @@ function freeAlt(c){
   if(fRef==null){fRef=fAlt;return}const d=fAlt-fRef;
   if(d>=4){if(fcur&&!paused)fcur.up+=d;fRef=fAlt}else if(d<=-4){if(fcur&&!paused)fcur.down-=d;fRef=fAlt}
 }
-function finishFree(){
+function finishFree(){clearSnap();disarm();
   if(paused){pausedMs+=Date.now()-pauseWall;paused=false;if(fcur)fcur.t0=Date.now()}
   if(fcur){fcur.ms+=Date.now()-fcur.t0;fcur.t0=0}
   endWall=Date.now();stage='done';
@@ -655,7 +685,7 @@ function finishFree(){
   if(t.ms>60000){hist.push({date:Date.now(),mode:'free',ms:t.ms,dist:t.dist,up:t.up,down:t.down,pMs,acts:[...new Set(segs.map(x=>x.type))],kcal:people().map(p=>({n:p.n,k:Math.round(kcalList(segs,p.kg))}))});saveHist()}
   clearInterval(timer);gpsOff();lockOff();silentStop();preview('done');render();renderRes();
 }
-function renderFree(){
+function renderFree(){if(gapNote&&lastFix&&Date.now()-lastFix<3000&&hiddenAt&&Date.now()-hiddenAt>60000){gapNote='';hiddenAt=0}
   const act=stage==='active',segs=freeList(),t=freeTot(segs),a=fcur?ACT[fcur.type]:ACT.walk,cur=act&&fcur?segs[segs.length-1]:null;
   document.body.className='free'+(paused?' paused':'')+(stage==='done'?' done':'');
   const B=document.body.style;if(stage==='done'){B.removeProperty('--h');B.removeProperty('--a');B.removeProperty('--ac')}else{B.setProperty('--ac',a.c);B.setProperty('--h',a.c);B.setProperty('--ht','#14121f');B.setProperty('--a',a.c)}
@@ -670,11 +700,11 @@ function renderFree(){
   $('t-round').textContent=altTxt.replace(' m','');$('t-km').textContent=km(t.dist).replace(' km','');$('t-pace').textContent=Math.round(t.up);$('t-tot').textContent=Math.round(t.down);$('t-kmh').textContent=kh;
   const ps=people();$('t-kcal-l').textContent=ps.length?'kcal '+ps.map(p=>p.n).join(' / '):'kcal (Gewicht im Setup)';$('t-kcal').textContent=ps.length&&segs.length?kcalText(segs,'/'):'–';
   $('acts').hidden=!act;if(act)$('acts').innerHTML=ACTS.map(x=>'<button type="button" data-act="'+x.k+'" class="'+(fcur&&fcur.type===x.k?'on':'')+'" style="--ac:'+x.c+'">'+x.n+'</button>').join('');
-  const note=act&&!paused&&!wlOk?'Für GPS und Höhenmessung muss der Bildschirm anbleiben – Taschenmodus nutzen.':'';$('note').hidden=!note;$('note').textContent=note;
+  const note=act?(gapNote||(!paused&&!wlOk&&!NATIVE?'⚠ Das Handy hält den Bildschirm vielleicht nicht an. Stell Auto-Sperre auf „Nie“ (Einstellungen → Anzeige & Helligkeit), sonst stoppt das GPS.':'')):'';$('note').hidden=!note;$('note').textContent=note;
   $('main').textContent=stage==='done'?'Neue Tour':paused?'Weiter':'Pause';
   const alt=$('alt');alt.hidden=false;$('act').classList.remove('one');alt.disabled=false;alt.textContent=stage==='done'?'Auswertung':armedEnd?'Wirklich beenden?':'Beenden';
   $('reset').textContent=armed?'Wirklich neu?':'Neu';$('reset').hidden=false;$('pocket').hidden=!act;$('skinbtn').hidden=act;$('mutebtn').hidden=true;$('bonus').hidden=true;
-  if(!$('lock').hidden){$('lph').textContent=$('ph').textContent;$('lph').className='';$('lph').style.color=a.c;$('ltm').textContent=$('tm').textContent;$('lnx').textContent=a.n+' · '+km(t.dist)+' · '+altTxt}
+  if(!$('lock').hidden){$('lph').textContent=$('ph').textContent;$('lph').className='';$('lph').style.color=a.c;$('ltm').textContent=$('tm').textContent;$('lnx').textContent=km(t.dist)+' · '+altTxt+' · '+(pos&&Date.now()-lastFix<20000?'GPS ✓':'GPS sucht …')}
 }
 let armedEnd=false,armEndT=null;
 function startIntervals(){
@@ -698,13 +728,14 @@ function acceptBonus(){
 }
 function togglePause(){
   if(stage!=='active')return;
+  disarm();
   if(mode==='free'){const now=Date.now();if(paused){paused=false;pausedMs+=now-pauseWall;if(fcur)fcur.t0=now;lockOn()}else{paused=true;pauseWall=now;lastPt=null;if(fcur){fcur.ms+=now-fcur.t0;fcur.t0=0}}try{navigator.mediaSession.playbackState=paused?'paused':'playing'}catch(e){}render();return}
   if(paused){paused=false;pausedMs+=Date.now()-pauseWall;audioInit();silentPlay();lockOn()}
   else{paused=true;pauseWall=Date.now();lastPt=null;try{speechSynthesis.cancel()}catch(e){}ctx.suspend().catch(()=>{});silentStop()}
   try{navigator.mediaSession.playbackState=paused?'paused':'playing'}catch(e){}
   render();
 }
-function finish(){
+function finish(){clearSnap();disarm();
   if(paused){pausedMs+=Date.now()-pauseWall;paused=false;audioInit()}
   endA=ctx.currentTime;endWall=Date.now();cancelFrom(0);stage='done';
   const segs=segments(),z=summ(segs),pMs=Math.max(0,wallMs()-z.ms);
@@ -713,7 +744,7 @@ function finish(){
   clearInterval(timer);gpsOff();lockOff();silentStop();at('done',ctx.currentTime+.05);say('Training beendet. Stark!',1500);
   render();renderRes();
 }
-function reset(silent){
+function reset(silent){if(!silent)clearSnap();disarm();gapNote='';
   clearInterval(timer);mode='interval';fsegs=[];fcur=null;fAlt=fRef=fMin=fMax=fLastAlt=null;armedEnd=false;['--h','--a','--ac','--ht'].forEach(p=>document.body.style.removeProperty(p));$('ph').style.color='';$('lph').style.color='';$('acts').hidden=true;restoreTiles();if(ctx)cancelFrom(0);if(paused&&ctx)ctx.resume().catch(()=>{});
   stage='ready';paused=false;aStart=0;ivA=0;plan=[];pausedMs=0;dist={};lastPt=null;lastKey='';warmSaid=false;bgNote='';track=[];lastTrackKey='';bonusUsed=false;
   if(!silent){gpsOff();lockOff();silentStop();try{speechSynthesis.cancel()}catch(e){}gpsState=''}
@@ -721,6 +752,8 @@ function reset(silent){
 }
 function tick(){
   if(stage!=='active')return;
+  if(Date.now()-snapT>8000){snapT=Date.now();snapshot()}
+  armDeadman();watchdog();
   if(mode==='free'){render();if(!$('v-res').hidden)renderRes();if(!$('v-map').hidden)drawMap();return}
   if(!paused&&ctx&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{});
   const w=where(),key=w.k+(w.j===undefined?'':w.j);
@@ -734,11 +767,57 @@ function announce(w){
   else if(w.k==='walk'){vib([900]);say('Gehen.',1900)}
   else if(w.k==='cool'){vib([300,100,300,100,700]);say('Geschafft! Jetzt auslaufen.',3000)}
 }
-async function lockOn(){try{lock=await navigator.wakeLock.request('screen');wlOk=true}catch(e){lock=null;wlOk=false}render()}
-function lockOff(){try{if(lock)lock.release()}catch(e){}lock=null}
+let nsv=null;
+function noSleepOn(){try{if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('muted','');nsv.muted=true;nsv.loop=true;nsv.setAttribute('aria-hidden','true');
+  nsv.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none';nsv.src='data:video/mp4;base64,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YV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4yMACAAAAAD2WIhAXzn///D0UAAVefgAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaIBfOdQEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAH';document.body.appendChild(nsv)}const p=nsv.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function noSleepOff(){try{nsv&&nsv.pause()}catch(e){}}
+async function lockOn(){noSleepOn();try{if(lock&&!lock.released){wlOk=true}else{lock=await navigator.wakeLock.request('screen');wlOk=true;lock.addEventListener&&lock.addEventListener('release',()=>{wlOk=false})}}catch(e){lock=null;wlOk=false}render()}
+function lockOff(){noSleepOff();try{if(lock)lock.release()}catch(e){}lock=null}
 function mediaSession(){try{const m=navigator.mediaSession;if(!m)return;m.metadata=new MediaMetadata({title:'Intervall-Lauf',artist:'Training läuft'});
   m.setActionHandler('pause',()=>{if(!paused)togglePause()});m.setActionHandler('play',()=>{if(paused)togglePause()})}catch(e){}}
+/* ---- Alarm, wenn die Aufzeichnung stoppt ---- */
+let dmSrc=null,dmArmedAt=0,lastWdAlarm=0;
+const recording=()=>stage==='active'&&!paused&&watch!==null;
+function disarm(){try{dmSrc&&dmSrc.stop()}catch(e){}dmSrc=null;dmArmedAt=0}
+function armDeadman(){
+  if(!S.alarm||NATIVE||!recording()||!ctx||!BUF.alarm||ctx.state!=='running')return disarm();
+  if(Date.now()-dmArmedAt<2000)return;disarm();
+  const s=ctx.createBufferSource();s.buffer=BUF.alarm;s.loop=true;s.connect(cueBus);const t=ctx.currentTime+25;s.start(t);s.stop(t+12);dmSrc=s;dmArmedAt=Date.now();
+}
+function playNow(name){if(!ctx||!BUF[name])return;audioInit();const s=ctx.createBufferSource();s.buffer=BUF[name];s.connect(cueBus);s.start(ctx.currentTime+.02)}
+function watchdog(){
+  if(!S.alarm||!recording()||document.hidden)return;const now=Date.now(),since=lastFix?now-lastFix:now-wStart;
+  if(since>45000&&now-lastWdAlarm>120000){lastWdAlarm=now;playNow('alarm');vib([600,200,600,200,600]);gapNote='⚠ Seit '+Math.round(since/1000)+' s kein GPS-Signal. Ist der Standort erlaubt und freier Himmel über dir?'}
+}
+/* ---- Sicherung der laufenden Aufzeichnung (übersteht Neuladen / beendeten Tab) ---- */
+const SNAP='intervall-lauf-laufend';let snapT=0,hiddenAt=0,gapNote='';
+function snapshot(){if(stage!=='active')return;try{
+  if(mode==='free')localStorage.setItem(SNAP,JSON.stringify({v:1,mode:'free',at:Date.now(),wStart,pausedMs,paused,pauseWall,fsegs,idx:fsegs.indexOf(fcur),track,fMin,fMax,fRef,fAlt,fLastAlt,lastPt}));
+  else{const segs=segments();localStorage.setItem(SNAP,JSON.stringify({v:1,mode:'interval',at:Date.now(),wStart,segs,pMs:Math.max(0,Date.now()-wStart-summ(segs).ms),track}))}}catch(e){}}
+function clearSnap(){try{localStorage.removeItem(SNAP)}catch(e){}}
+function readSnap(){try{const x=JSON.parse(localStorage.getItem(SNAP)||'null');if(x&&x.v===1&&Date.now()-x.at<16*3600e3)return x}catch(e){}return null}
+function resumeFree(x){
+  reset(true);mode='free';stage='active';wStart=x.wStart;pausedMs=x.pausedMs||0;paused=!!x.paused;pauseWall=x.pauseWall||0;
+  fsegs=x.fsegs||[];fcur=fsegs[x.idx]||fsegs[fsegs.length-1]||null;track=x.track||[];fMin=x.fMin;fMax=x.fMax;fRef=x.fRef;fAlt=x.fAlt;fLastAlt=x.fLastAlt;lastPt=x.lastPt||null;
+  if(fcur&&!paused&&!fcur.t0)fcur.t0=Date.now();
+  gapNote=NATIVE?'Fortgesetzt – GPS-Punkte aus der Zwischenzeit werden nachgeladen, soweit die App sie aufzeichnen konnte.':'Fortgesetzt – die Zeit lief weiter. Die Strecke seit dem letzten GPS-Punkt wird als Luftlinie ergänzt.';
+  audioInit();gpsOn();lockOn();mediaSession();timer=setInterval(tick,500);render();
+}
+function saveInterval(x){const z=summ(x.segs);lastRun={date:x.at,segs:x.segs,pMs:x.pMs||0,track:x.track||[]};try{localStorage.setItem('intervall-lauf-letztes',JSON.stringify(lastRun))}catch(e){}
+  if(z.ms>60000){hist.push({date:x.at,ms:z.ms,dist:z.dist,rMs:z.r.ms,rDist:z.r.dist,wMs:z.w.ms,wDist:z.w.dist,pMs:x.pMs||0,kcal:people().map(p=>({n:p.n,k:Math.round(kcalList(x.segs,p.kg))}))});saveHist()}}
+function offerResume(){const x=readSnap();if(!x)return;const free=x.mode==='free',ago=Math.round((Date.now()-x.at)/60000),d=free?(x.fsegs||[]).reduce((a,s)=>a+(s.dist||0),0):(x.segs||[]).reduce((a,s)=>a+(s.dist||0),0);
+  $('resT').textContent=free?'Unterbrochene Tour gefunden':'Unterbrochenes Training gefunden';
+  $('resP').textContent='Zuletzt gesichert vor '+(ago<1?'weniger als 1 Minute':ago+' Min.')+' · '+km(d)+'. Das Handy hatte die Seite geschlossen.';
+  $('resYes').textContent=free?'Tour fortsetzen':'Bis dahin speichern';$('resEnd').hidden=!free;$('resume').hidden=false;
+  $('resYes').onclick=()=>{$('resume').hidden=true;if(free)resumeFree(x);else{saveInterval(x);clearSnap();renderRes();show('res')}};
+  $('resEnd').onclick=()=>{$('resume').hidden=true;resumeFree(x);finishFree()};
+  $('resNo').onclick=()=>{if($('resNo').dataset.a!=='1'){$('resNo').dataset.a='1';$('resNo').textContent='Wirklich verwerfen?';return}$('resume').hidden=true;clearSnap()};
+}
+window.addEventListener('pagehide',snapshot);
 document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){snapshot();hiddenAt=Date.now();if(S.alarm&&!NATIVE&&recording())playNow('warn')}
+  else if(!NATIVE&&hiddenAt&&stage==='active'&&Date.now()-hiddenAt>45000)gapNote='Der Bildschirm war '+Math.round((Date.now()-hiddenAt)/60000)+' Min. aus – in dieser Zeit misst das iPhone kein GPS. Die Strecke wird als Luftlinie ergänzt. Auto-Sperre auf „Nie“ stellen!';
+  if(document.visibilityState==='visible'){dmArmedAt=0;armDeadman()}
   vizUpdate();
   if(document.visibilityState!=='visible'||stage!=='active')return;
   if(!paused&&ctx&&ctx.state!=='running'){bgNote='Das Handy hat den Sound im Hintergrund angehalten. Er läuft jetzt weiter, die Zeit dazwischen zählt als Unterbrechung. Im Taschenmodus passiert das nicht.';ctx.resume().catch(()=>{})}
@@ -751,7 +830,8 @@ let watch=null;
 function gpsOn(){if(watch!==null)return;if(!navigator.geolocation){gpsState='kein GPS';return}gpsState='GPS sucht …';
   try{watch=navigator.geolocation.watchPosition(onPos,e=>{gpsState=e.code===1?'GPS nicht erlaubt':'GPS ohne Signal';render();drawMap()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){gpsState='GPS nicht erlaubt'}}
 function gpsOff(){try{if(watch!==null)navigator.geolocation.clearWatch(watch)}catch(e){}watch=null;lastPt=null}
-function onPos(p){const c=p.coords;gpsState='GPS ±'+Math.round(c.accuracy)+' m';
+let lastFix=0;
+function onPos(p){const c=p.coords;lastFix=Date.now();gpsState='GPS ±'+Math.round(c.accuracy)+' m';
   pos={la:c.latitude,lo:c.longitude,acc:c.accuracy};
   if(stage!=='active'||paused){lastPt=null;drawMap();return}
   if(mode==='free'){freeAlt(c);if(c.accuracy>35||!fcur){drawMap();return}if(c.speed!=null&&c.speed>=0)fcur.vmax=Math.max(fcur.vmax,c.speed*3.6);
@@ -874,11 +954,11 @@ function render(){
   $('t-tot').textContent=act||stage==='done'?fmt(wallMs()/1000):fmt(S.count*S.run+(S.count-1)*S.walk);
   const kh=cur&&cur.ms>5000&&cur.dist>=20?kmh(cur.ms,cur.dist):(k==='done'&&z.dist>=20?kmh(z.ms,z.dist):'–');$('t-kmh').textContent=kh;
   const ps=people();$('t-kcal-l').textContent=ps.length?'kcal '+ps.map(p=>p.n).join(' / '):'kcal (Gewicht im Setup)';$('t-kcal').textContent=ps.length&&segs.length?kcalText(segs,'/'):'–';
-  const note=act?(bgNote||(!wlOk&&!paused?'Bildschirm kann ausgehen – Beat und Signale sind trotzdem eingeplant. Fürs GPS den Taschenmodus nutzen.':'')):'';
+  const note=act?(bgNote||(!wlOk&&!paused&&!NATIVE?'Bildschirm kann ausgehen – Beat und Signale sind trotzdem eingeplant. Fürs GPS den Taschenmodus nutzen.':'')):'';
   $('note').hidden=!note;$('note').textContent=note;
-  $('main').textContent=stage==='ready'?'Start':stage==='done'?'Neues Training':paused?'Weiter':'Pause';
+  $('main').textContent=stage==='ready'?'Intervall':stage==='done'?'Neues Training':paused?'Weiter':'Pause';
   const alt=$('alt');alt.hidden=false;$('act').classList.remove('one');
-  alt.textContent=stage==='ready'?'Freie Tour':stage==='done'?'Auswertung':k==='warm'?'Intervalle starten':k==='cool'?'Beenden':'Überspringen';alt.disabled=!!paused&&k!=='cool'&&k!=='warm';
+  alt.textContent=stage==='ready'?'Tour aufzeichnen':stage==='done'?'Auswertung':k==='warm'?'Intervalle starten':k==='cool'?'Beenden':'Überspringen';alt.disabled=!!paused&&k!=='cool'&&k!=='warm';
   $('reset').textContent=armed?'Wirklich neu?':'Neu';$('reset').hidden=stage==='ready';$('pocket').hidden=!act;$('skinbtn').hidden=act;$('skinbtn').textContent='Design: '+({classic:'Elektro',electro:'Neon-Kacheln',tiles:'Klassisch'}[S.skin]||'Elektro')+' ›';
   $('fs').disabled=act&&!!ivA;
   if(!$('lock').hidden){$('lph').textContent=$('ph').textContent;$('lph').className=paused?'':k==='pre'?'warm':k;$('ltm').textContent=$('tm').textContent;$('lnx').textContent=$('tl').textContent}
@@ -946,6 +1026,34 @@ function drawProf(tr){
   sv.innerHTML='<polygon points="'+x(0)+','+y(lo)+' '+pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')+' '+x(dm)+','+y(lo)+'" style="fill:var(--line);opacity:.5"/>'+g+segp;
 }
 const ro2=new ResizeObserver(()=>{const c=curList();if(c&&c.free)drawProf(c.track||[])});ro2.observe($('pfig'));
+/* ---- GPX-Import (Komoot, Strava, Garmin …) ---- */
+let gpxData=null;
+function parseGPX(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');if(doc.querySelector('parsererror'))throw new Error('Keine gültige GPX-Datei');
+  let nodes=[...doc.getElementsByTagName('trkpt')];if(!nodes.length)nodes=[...doc.getElementsByTagName('rtept')];if(nodes.length<2)throw new Error('Die Datei enthält keine Strecke');
+  const name=(doc.querySelector('trk > name')||doc.querySelector('metadata > name')||doc.querySelector('name')||{}).textContent||'';
+  const pts=nodes.map(n=>{const e=n.getElementsByTagName('ele')[0],t=n.getElementsByTagName('time')[0];return{la:+n.getAttribute('lat'),lo:+n.getAttribute('lon'),ele:e?+e.textContent:null,t:t?Date.parse(t.textContent):null}}).filter(p=>isFinite(p.la)&&isFinite(p.lo));
+  return{name:name.trim(),pts}}
+function gpxStats(pts){let dist=0,up=0,down=0,ref=null,mov=0,vmax=0,min=null,max=null;const hasT=pts[0].t&&pts[pts.length-1].t;
+  for(let i=0;i<pts.length;i++){const p=pts[i];if(p.ele!=null&&isFinite(p.ele)){min=min==null?p.ele:Math.min(min,p.ele);max=max==null?p.ele:Math.max(max,p.ele);if(ref==null)ref=p.ele;else{const d=p.ele-ref;if(d>=4){up+=d;ref=p.ele}else if(d<=-4){down-=d;ref=p.ele}}}
+    if(i){const q=pts[i-1],d=hav({la:q.la,lo:q.lo},{la:p.la,lo:p.lo});dist+=d;if(hasT&&p.t&&q.t){const dt=(p.t-q.t)/1000;if(dt>0&&dt<300&&d/dt>0.15){mov+=dt;if(dt>=2)vmax=Math.max(vmax,d/dt*3.6)}}}}
+  const total=hasT?pts[pts.length-1].t-pts[0].t:0;return{dist,up,down,min,max,hasT,ms:hasT?mov*1000:0,total,vmax:Math.min(vmax,200)}}
+function openGpx(file){const r=new FileReader();r.onload=()=>{try{const g=parseGPX(String(r.result));g.st=gpxStats(g.pts);gpxData=g;
+    $('gpxAct').innerHTML=ACTS.map(a=>'<option value="'+a.k+'">'+a.n+'</option>').join('');$('gpxAct').value='hike';
+    $('gpxName').value=g.name||file.name.replace(/\.gpx$/i,'');
+    $('gpxP').textContent=g.pts.length+' Punkte · '+km(g.st.dist)+(g.st.min!=null?' · ↑ '+Math.round(g.st.up)+' m · ↓ '+Math.round(g.st.down)+' m':' · ohne Höhendaten')+(g.st.hasT?' · '+new Date(g.pts[0].t).toLocaleDateString('de-DE')+', Bewegungszeit '+fmt(g.st.ms/1000):' · ohne Zeitangaben (geplante Route?)');
+    $('gpxDone').disabled=false;$('gpxdlg').hidden=false}catch(e){alertBox('Import nicht möglich: '+e.message)}};r.onerror=()=>alertBox('Datei konnte nicht gelesen werden.');r.readAsText(file)}
+function alertBox(t){$('gpxP').textContent=t;$('gpxAct').innerHTML='';$('gpxdlg').hidden=false;$('gpxDone').disabled=true}
+function importGpxDone(){const g=gpxData;if(!g)return;const a=$('gpxAct').value||'hike',st=g.st,name=$('gpxName').value.trim()||'GPX-Tour';
+  const ms=st.hasT?st.ms:tourHours({dist:st.dist,up:st.up,down:st.down},a==='bike'?'bike':'hike')*3600000;
+  const segs=[{id:0,type:a,label:name.slice(0,30),ms,dist:st.dist,up:st.up,down:st.down,vmax:st.vmax}];
+  const tr=g.pts.map((p,i)=>[+p.la.toFixed(6),+p.lo.toFixed(6),a,i?0:1,p.ele!=null?Math.round(p.ele):null]);
+  const date=st.hasT?g.pts[0].t:Date.now(),pMs=st.hasT?Math.max(0,st.total-st.ms):0;
+  lastRun={date,mode:'free',segs,pMs,track:tr,alt:{min:st.min,max:st.max},name};try{localStorage.setItem('intervall-lauf-letztes',JSON.stringify(lastRun))}catch(e){}
+  hist.push({date,mode:'free',ms,dist:st.dist,up:st.up,down:st.down,pMs,acts:[a],imported:true,kcal:people().map(p=>({n:p.n,k:Math.round(kcalList(segs,p.kg))}))});hist.sort((x,y)=>x.date-y.date);saveHist();
+  $('gpxdlg').hidden=true;if(stage!=='active'){if(stage==='done')reset();renderRes()}else renderHist();lastTrackKey=''}
+function importGpxPlan(){const g=gpxData;if(!g)return;const st=g.st,name=($('gpxName').value.trim()||'GPX-Route').slice(0,40),pts=g.pts.map(p=>[p.la,p.lo,p.ele]);
+  const a=$('gpxAct').value,t={id:String(Date.now()),name,prof:a==='bike'?'bike':'hike',wps:[[pts[0][0],pts[0][1]],[pts[pts.length-1][0],pts[pts.length-1][1]]],route:downs(pts),routed:true,dist:st.dist,up:st.up,down:st.down};
+  tours.push(t);saveTours();$('gpxdlg').hidden=true;$('gpxP').textContent='';if(typeof fillTours==='function')fillTours();show('map');initMap();setPlanning(true);$('ptours').value=t.id;$('pload').click();$('pstatus').textContent='„'+name+'“ importiert. Mit „Folgen“ wird sie während der Tour angezeigt.'}
 function kcalTiles(list){const ps=people();if(!ps.length)return '<p class="legend">Kalorien: Gewicht unter Setup → Kalorien eintragen.</p>';
   return '<div class="stats">'+ps.map(p=>'<div><span>Kalorien '+p.n.replace(/</g,'')+'</span><b>'+Math.round(kcalList(list,p.kg))+' kcal</b><small>Laufen '+Math.round(kcalList(list.filter(x=>x.type==='run'),p.kg))+' · Gehen '+Math.round(kcalList(list.filter(x=>x.type!=='run'),p.kg))+'</small></div>').join('')+'</div>'}
 function compare(){const d=hist.filter(e=>e.rDist>=20);if(d.length<2)return'';
@@ -977,7 +1085,7 @@ const ro=new ResizeObserver(draw);ro.observe($('fig'));
 /* ================= Bedienung ================= */
 let armed=false,armT=null;
 $('main').addEventListener('click',()=>{if(stage==='done'&&mode==='free'){reset();beginFree()}else if(stage==='ready'||stage==='done')begin();else togglePause()});
-$('alt').addEventListener('click',()=>{audioInit();if(stage==='ready')return beginFree();if(stage==='done')return show('res');
+$('alt').addEventListener('click',()=>{audioInit();if(stage==='ready'){$('chk').hidden=false;return}if(stage==='done')return show('res');
   if(mode==='free'){if(!armedEnd){armedEnd=true;render();armEndT=setTimeout(()=>{armedEnd=false;render()},3000);return}clearTimeout(armEndT);armedEnd=false;return finishFree()}skip()});
 $('acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)switchAct(b.dataset.act)});
 $('mutebtn').addEventListener('click',()=>{S.mute=!S.mute;save();applyMute();render()});
@@ -1008,14 +1116,14 @@ $('center').addEventListener('click',()=>{follow=true;if(map&&pos)map.setView([p
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 function fill(){$('run-m').value=Math.floor(S.run/60);$('run-s').value=S.run%60;$('walk-m').value=Math.floor(S.walk/60);$('walk-s').value=S.walk%60;$('count').value=S.count;$('warm').value=S.warm;
   $('bpmRun').value=S.bpmRun;if(S.runTrack!=='all'&&!(+S.runTrack<TRACKS.length))S.runTrack='all';$('runTrack').value=S.runTrack;$('bonusOn').checked=!!S.bonus;$('bp-m').value=Math.floor(S.bonusPause/60);$('bp-s').value=S.bonusPause%60;$('br-m').value=Math.floor(S.bonusRun/60);$('br-s').value=S.bonusRun%60;$('p1name').value=S.p1name;$('p2name').value=S.p2name;$('p1kg').value=S.p1kg||'';$('p2kg').value=S.p2kg||'';$('skin').value=S.skin;$('snd').value=S.snd;$('riserbtn').hidden=S.snd!=='electro'&&S.snd!=='miami';$('bpmWalk').value=S.bpmWalk;$('beatVol').value=S.beatVol;
-  $('tot').textContent=fmt(S.count*S.run+(S.count-1)*S.walk);['tick','vib','voice','beat','beatWarm'].forEach(k=>$(k).checked=!!S[k])}
+  $('tot').textContent=fmt(S.count*S.run+(S.count-1)*S.walk);['tick','vib','voice','beat','beatWarm','alarm'].forEach(k=>$(k).checked=!!S[k])}
 const num=(id,lo,hi,def)=>{const v=Math.round(+$(id).value);return isNaN(v)||$(id).value===''?def:Math.max(lo,Math.min(hi,v))};
 ['run-m','run-s','walk-m','walk-s','count','warm'].forEach(id=>$(id).addEventListener('change',()=>{
   S.run=Math.max(5,num('run-m',0,59,0)*60+num('run-s',0,59,0));S.walk=num('walk-m',0,59,0)*60+num('walk-s',0,59,0);S.count=num('count',1,50,10);S.warm=num('warm',0,60,0);
   save();fill();render()}));
 ['bpmRun','bpmWalk'].forEach(id=>$(id).addEventListener('change',()=>{S.bpmRun=num('bpmRun',120,190,160);S.bpmWalk=num('bpmWalk',80,140,112);save();fill();render();
   (S.snd==='miami'?bakeAll():bakeLoop(id==='bpmRun'?'run':'walk')).then(()=>{if(stage==='ready'||stage==='done')previewLoop(id==='bpmRun'?'run':'walk')})}));
-['tick','vib','voice','beat','beatWarm'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;save();render()}));
+['tick','vib','voice','beat','beatWarm','alarm'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;save();if(k==='alarm'&&!S[k])disarm();render()}));
 $('beatVol').addEventListener('change',()=>{S.beatVol=$('beatVol').value;save();applyMute()});
 document.querySelectorAll('[data-cue]').forEach(b=>b.addEventListener('click',()=>preview(b.dataset.cue)));
 document.querySelectorAll('[data-loop]').forEach(b=>b.addEventListener('click',()=>{if(stage==='active')return;previewLoop(b.dataset.loop)}));
@@ -1044,7 +1152,12 @@ $('bload').addEventListener('click',()=>{const b=$('bload');try{const v=JSON.par
 let delArmed=false;
 $('bdel').addEventListener('click',()=>{const b=$('bdel');if(!hist.length)return;if(!delArmed){delArmed=true;b.textContent='Wirklich löschen?';setTimeout(()=>{delArmed=false;b.textContent='Letztes Training löschen'},3000);return}delArmed=false;hist.pop();saveHist();renderHist();b.textContent='Letztes Training löschen'});
 if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else loadVoices();
-fill();applySkin();bakeAll();renderHist();
+fill();applySkin();bakeAll();renderHist();offerResume();
+if(NATIVE){$('chk').querySelector('.cl').innerHTML='<li><b>App-Modus:</b> Das GPS läuft auch bei gesperrtem Handy, beim Fotografieren und in anderen Apps weiter.</li><li>Beim ersten Mal den Standort <b>„Beim Verwenden der App“</b> erlauben, und <b>„Genauer Standort“</b> anlassen.</li><li>Die App <b>nicht wegwischen</b> (aus der App-Übersicht schließen), sonst endet die Aufzeichnung.</li><li>Akku mindestens halb voll, am besten Powerbank dabei.</li>'}
+$('gpxbtn').addEventListener('click',()=>$('gpxfile').click());$('pgpx').addEventListener('click',()=>$('gpxfile').click());
+$('gpxfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)openGpx(f);e.target.value=''});
+$('gpxDone').addEventListener('click',importGpxDone);$('gpxPlan').addEventListener('click',()=>{if(gpxData)importGpxPlan()});$('gpxNo').addEventListener('click',()=>{$('gpxdlg').hidden=true});
+$('chkGo').addEventListener('click',()=>{$('chk').hidden=true;beginFree()});$('chkNo').addEventListener('click',()=>{$('chk').hidden=true});
 }
 </script>
 </body>
